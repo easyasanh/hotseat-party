@@ -5,7 +5,7 @@ const RECENT_KEY = 'hotseat_recent_prompts_v1';
 
 export const PACK_META = {
   all: { id: 'all', emoji: '🔥', en: 'All Packs', fr: 'Tous les Packs' },
-  family: { id: 'family', emoji: '☀️', en: 'Wholesome', fr: 'Famille' },
+  family: { id: 'family', emoji: '☀️', en: 'Wholesome', fr: 'Sympa' },
   chaos: { id: 'chaos', emoji: '🎉', en: 'Party Chaos', fr: 'Chaos Soirée' },
   deep: { id: 'deep', emoji: '🌶️', en: 'Spicy / Honest', fr: 'Piquant / Honnête' },
 };
