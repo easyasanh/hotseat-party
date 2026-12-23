@@ -1256,7 +1256,7 @@ button:disabled {
 
 /* ==================== PLAYER PHONE VIEW ==================== */
 .phone-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   max-width: 500px;
@@ -1802,5 +1802,9 @@ html, body, #root {
 .is-embedded .host-topbar-actions > button:last-child,
 .is-embedded .host-header-right .lang-toggle {
   display: none !important;
+}
+
+.is-embedded .phone-shell {
+  min-height: 100%;
 }
 

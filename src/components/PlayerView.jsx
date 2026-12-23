@@ -77,6 +77,8 @@ export default function PlayerView({
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   const netRef = useRef(null);
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const t = getStrings(lang);
 
   // Connect ClientNetwork when joinedInfo is set
@@ -100,11 +102,15 @@ export default function PlayerView({
         setViewState(null);
       },
       onReturnLobby: () => {
+        if (window.location.search.includes('embed=1') || window.parent !== window) {
+          window.parent.postMessage({ type: 'HARIZ_RETURN_LOBBY' }, '*');
+          return;
+        }
         const target = `${LOBBY_URL}/?room=${encodeURIComponent(
           joinedInfo.roomCode
         )}&pid=${encodeURIComponent(joinedInfo.playerId)}&name=${encodeURIComponent(
           joinedInfo.name
-        )}&color=${encodeURIComponent(joinedInfo.color)}&lang=${encodeURIComponent(lang)}`;
+        )}&color=${encodeURIComponent(joinedInfo.color)}&lang=${encodeURIComponent(langRef.current)}`;
         window.location.href = target;
       },
     });
@@ -114,7 +120,7 @@ export default function PlayerView({
       net.destroy();
       netRef.current = null;
     };
-  }, [joinedInfo, fromLobby, lang]);
+  }, [joinedInfo, fromLobby]);
 
   // Reset changingVote when round or phase changes
   useEffect(() => {
