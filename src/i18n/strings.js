@@ -9,7 +9,7 @@ export const STRINGS = {
     joinOnPhone: 'Join on Phone',
     joinOnPhoneDesc:
       'Enter the 4-letter room code to vote secretly for who fits each prompt best!',
-    backToHub: '← Back to Hariz Party Hub',
+    backToHub: '← Back to Boardroom Arcade',
     switchGameLobby: '← Switch Game (Lobby)',
     back: 'Back',
     roomCode: 'Room Code',
@@ -100,7 +100,7 @@ export const STRINGS = {
     joinOnPhone: 'Rejoindre sur Téléphone',
     joinOnPhoneDesc:
       'Entrez le code à 4 lettres pour voter secrètement pour la personne qui correspond le mieux !',
-    backToHub: '← Retour au salon Hariz Party',
+    backToHub: '← Retour à Boardroom Arcade',
     switchGameLobby: '← Changer de jeu (Salon)',
     back: 'Retour',
     roomCode: 'Code Salon',
