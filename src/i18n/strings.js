@@ -2,7 +2,7 @@ export const STRINGS = {
   en: {
     brandSubtitle: 'Multiplayer "Most Likely To" Party Game',
     landingDesc:
-      'Open on the main screen, vote secretly on your phones, put your friends in the Hot Seat — and earn points for reading the room!',
+      'Open on the main screen, vote secretly on your phones, put your friends in the Hot Seat, and earn points for reading the room.',
     hostOnProjector: 'Host on Main Screen',
     hostOnProjectorDesc:
       'Open on your laptop connected to the main screen. Shows prompts, live vote reveals, and leaderboards.',
@@ -31,7 +31,7 @@ export const STRINGS = {
     startGame: 'Start HotSeat',
     roundOf: (r, total) => `Round ${r} / ${total}`,
     votedCount: (v, n) => `${v} / ${n} Voted`,
-    secretVoting: 'Secret voting in progress — pick on your phone!',
+    secretVoting: 'Secret voting in progress. Pick on your phone!',
     revealNow: 'Reveal Now →',
     inTheHotSeat: 'IN THE HOT SEAT!',
     tiedHotSeat: 'TIED FOR THE HOT SEAT!',
@@ -93,7 +93,7 @@ export const STRINGS = {
   fr: {
     brandSubtitle: 'Jeu Multijoueur "Qui est le plus susceptible de"',
     landingDesc:
-      'Affichez sur la télé, votez secrètement sur vos téléphones, mettez vos amis sur la Sellette — et gagnez des points en lisant la salle !',
+      'Affichez sur la télé, votez secrètement sur vos téléphones, mettez vos amis sur la Sellette, et gagnez des points en lisant la salle.',
     hostOnProjector: 'Animer sur la Télé',
     hostOnProjectorDesc:
       'Ouvrez sur votre ordinateur connecté à la télé. Affiche les questions, les votes en direct et le classement.',
@@ -122,7 +122,7 @@ export const STRINGS = {
     startGame: 'Lancer HotSeat',
     roundOf: (r, total) => `Manche ${r} / ${total}`,
     votedCount: (v, n) => `${v} / ${n} ont voté`,
-    secretVoting: 'Vote secret en cours — choisissez sur votre téléphone !',
+    secretVoting: 'Vote secret en cours. Choisissez sur votre téléphone !',
     revealNow: 'Révéler maintenant →',
     inTheHotSeat: 'SUR LA SELLETTE !',
     tiedHotSeat: 'ÉGALITÉ SUR LA SELLETTE !',
