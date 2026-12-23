@@ -56,7 +56,7 @@ export const STRINGS = {
     // Player phone strings
     enterRoomCode: 'Room Code',
     yourName: 'Your Name',
-    namePlaceholder: 'e.g. Alex',
+    namePlaceholder: '',
     pickColor: 'Pick Your Color',
     joinRoom: 'Join Game',
     connecting: 'Connecting to room...',
@@ -147,7 +147,7 @@ export const STRINGS = {
     // Player phone strings
     enterRoomCode: 'Code Salon',
     yourName: 'Votre Prénom',
-    namePlaceholder: 'ex. Alex',
+    namePlaceholder: '',
     pickColor: 'Votre Couleur',
     joinRoom: 'Rejoindre',
     connecting: 'Connexion au salon...',
