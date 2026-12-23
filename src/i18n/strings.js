@@ -2,10 +2,10 @@ export const STRINGS = {
   en: {
     brandSubtitle: 'Multiplayer "Most Likely To" Party Game',
     landingDesc:
-      'Cast the projector, vote secretly on your phones, put your friends in the Hot Seat — and earn points for reading the room!',
-    hostOnProjector: 'Host on Projector',
+      'Open on the main screen, vote secretly on your phones, put your friends in the Hot Seat — and earn points for reading the room!',
+    hostOnProjector: 'Host on Main Screen',
     hostOnProjectorDesc:
-      'Open on your laptop connected to the TV or projector. Shows prompts, live vote reveals, and leaderboards.',
+      'Open on your laptop connected to the main screen. Shows prompts, live vote reveals, and leaderboards.',
     joinOnPhone: 'Join on Phone',
     joinOnPhoneDesc:
       'Enter the 4-letter room code to vote secretly for who fits each prompt best!',
@@ -63,7 +63,7 @@ export const STRINGS = {
     reconnecting: 'Reconnecting...',
     connected: 'Connected',
     roomNotFound: 'Room not found',
-    roomNotFoundHint: 'Double-check the 4-letter code on the projector and try again.',
+    roomNotFoundHint: 'Double-check the 4-letter code on the main screen and try again.',
     retry: 'Retry',
     leaveRoom: 'Leave',
     youAreIn: "You're in!",
