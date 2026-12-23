@@ -93,8 +93,8 @@ export const STRINGS = {
   fr: {
     brandSubtitle: 'Jeu Multijoueur "Qui est le plus susceptible de"',
     landingDesc:
-      'Affichez sur la télé, votez secrètement sur vos téléphones, mettez vos amis sur la Sellette, et gagnez des points en lisant la salle.',
-    hostOnProjector: 'Animer sur la Télé',
+      'Affichez sur le grand écran, votez secrètement sur vos téléphones, mettez vos amis sur la Sellette, et gagnez des points en lisant la salle.',
+    hostOnProjector: 'Animer sur le Grand Écran',
     hostOnProjectorDesc:
       'Ouvrez sur votre ordinateur connecté à la télé. Affiche les questions, les votes en direct et le classement.',
     joinOnPhone: 'Rejoindre sur Téléphone',
@@ -154,7 +154,7 @@ export const STRINGS = {
     reconnecting: 'Reconnexion...',
     connected: 'Connecté',
     roomNotFound: 'Salon introuvable',
-    roomNotFoundHint: 'Vérifiez le code à 4 lettres sur la télé et réessayez.',
+    roomNotFoundHint: 'Vérifiez le code à 4 lettres sur le grand écran et réessayez.',
     retry: 'Réessayer',
     leaveRoom: 'Quitter',
     youAreIn: 'Vous êtes dedans !',
