@@ -210,7 +210,6 @@ export default function PlayerView({
               <input
                 type="text"
                 maxLength={4}
-                placeholder="ABCD"
                 value={roomInput}
                 onChange={(e) => setRoomInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                 className="code-input"
@@ -224,7 +223,6 @@ export default function PlayerView({
               <input
                 type="text"
                 maxLength={18}
-                placeholder={t.namePlaceholder}
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 required
