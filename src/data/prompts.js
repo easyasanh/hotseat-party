@@ -141,7 +141,7 @@ export const PROMPTS = [
   {
     id: 'fam-22',
     pack: 'family',
-    en: 'Who is most likely to apologize to a piece of furniture after bumping into it?',
+    en: 'Who is most likely to apologise to a piece of furniture after bumping into it?',
     fr: 'Qui est le plus susceptible de s’excuser auprès d’un meuble après l’avoir cogné ?',
   },
   {
@@ -249,7 +249,7 @@ export const PROMPTS = [
   {
     id: 'fam-40',
     pack: 'family',
-    en: 'Who is most likely to organize the entire group vacation down to the minute?',
+    en: 'Who is most likely to organise the entire group holiday down to the minute?',
     fr: 'Qui est le plus susceptible d’organiser les vacances du groupe à la minute près ?',
   },
   {

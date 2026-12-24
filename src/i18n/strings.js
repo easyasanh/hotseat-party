@@ -57,7 +57,7 @@ export const STRINGS = {
     enterRoomCode: 'Room Code',
     yourName: 'Your Name',
     namePlaceholder: '',
-    pickColor: 'Pick Your Color',
+    pickColor: 'Pick Your Colour',
     joinRoom: 'Join Game',
     connecting: 'Connecting to room...',
     reconnecting: 'Reconnecting...',
