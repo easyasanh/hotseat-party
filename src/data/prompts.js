@@ -772,26 +772,66 @@ export const PROMPTS = [
     en: 'Who is most likely to secretly think they could beat everyone here in a fight?',
     fr: 'Qui est le plus susceptible de penser secrètement qu’il/elle pourrait battre tout le monde ici ?',
   },
+  // ===================== EXTRA WHOLESOME (18) =====================
+  { id: 'fam-43', pack: 'family', en: 'Who is most likely to put the kettle on before anyone even asks?', fr: 'Qui est le plus susceptible de lancer la bouilloire avant même qu’on le demande ?' },
+  { id: 'fam-44', pack: 'family', en: 'Who is most likely to bring a full picnic to a 20-minute walk?', fr: 'Qui est le plus susceptible d’apporter un pique-nique complet pour une balade de 20 minutes ?' },
+  { id: 'fam-45', pack: 'family', en: 'Who is most likely to know the exact weather forecast for the next 7 days?', fr: 'Qui est le plus susceptible de connaître la météo exacte des 7 prochains jours ?' },
+  { id: 'fam-46', pack: 'family', en: 'Who is most likely to wave back at someone who was waving at the person behind them?', fr: 'Qui est le plus susceptible de faire coucou à quelqu’un qui saluait la personne derrière ?' },
+  { id: 'fam-47', pack: 'family', en: 'Who is most likely to become best friends with a stray dog on holiday?', fr: 'Qui est le plus susceptible de devenir meilleur ami avec un chien errant en vacances ?' },
+  { id: 'fam-48', pack: 'family', en: 'Who is most likely to turn up at the airport 4 hours early just in case?', fr: 'Qui est le plus susceptible d’arriver à l’aéroport 4 heures en avance au cas où ?' },
+  { id: 'fam-49', pack: 'family', en: 'Who is most likely to still have a Nokia or spare charger from 2009 in a drawer?', fr: 'Qui est le plus susceptible d’avoir encore un vieux chargeur de 2009 dans un tiroir ?' },
+  { id: 'fam-50', pack: 'family', en: 'Who is most likely to cry happy tears at a dog advert?', fr: 'Qui est le plus susceptible de pleurer de joie devant une pub avec un chien ?' },
+  { id: 'fam-51', pack: 'family', en: 'Who is most likely to remember everyone’s coffee and tea order by heart?', fr: 'Qui est le plus susceptible de retenir par cœur le café ou thé de tout le monde ?' },
+  { id: 'fam-52', pack: 'family', en: 'Who is most likely to win a pub quiz single-handedly?', fr: 'Qui est le plus susceptible de gagner un quiz de pub tout seul ?' },
+  { id: 'fam-53', pack: 'family', en: 'Who is most likely to pack three jumpers for a summer weekend?', fr: 'Qui est le plus susceptible d’emporter trois pulls pour un week-end d’été ?' },
+  { id: 'fam-54', pack: 'family', en: 'Who is most likely to accidentally buy the same birthday card twice?', fr: 'Qui est le plus susceptible d’acheter deux fois la même carte d’anniversaire ?' },
+  { id: 'fam-55', pack: 'family', en: 'Who is most likely to start a vegetable patch and obsess over tomatoes?', fr: 'Qui est le plus susceptible de faire un potager et de devenir obsédé par ses tomates ?' },
+  { id: 'fam-56', pack: 'family', en: 'Who is most likely to read the entire board game rulebook out loud?', fr: 'Qui est le plus susceptible de lire tout le livret de règles à voix haute ?' },
+  { id: 'fam-57', pack: 'family', en: 'Who is most likely to keep every single receipt for five years?', fr: 'Qui est le plus susceptible de garder tous ses tickets de caisse pendant cinq ans ?' },
+  { id: 'fam-58', pack: 'family', en: 'Who is most likely to make friends with the taxi driver within 30 seconds?', fr: 'Qui est le plus susceptible de sympathiser avec le chauffeur de taxi en 30 secondes ?' },
+  { id: 'fam-59', pack: 'family', en: 'Who is most likely to clap when the plane lands?', fr: 'Qui est le plus susceptible d’applaudir à l’atterrissage de l’avion ?' },
+  { id: 'fam-60', pack: 'family', en: 'Who is most likely to apologise to a chair after bumping into it?', fr: 'Qui est le plus susceptible de s’excuser auprès d’une chaise après l’avoir cognée ?' },
+  // ===================== EXTRA CHAOS (18) =====================
+  { id: 'cha-43', pack: 'chaos', en: 'Who is most likely to miss a flight because they were buying snacks?', fr: 'Qui est le plus susceptible de rater son avion parce qu’il achetait des snacks ?' },
+  { id: 'cha-44', pack: 'chaos', en: 'Who is most likely to get locked out of their flat in pyjamas?', fr: 'Qui est le plus susceptible de s’enfermer dehors en pyjama ?' },
+  { id: 'cha-45', pack: 'chaos', en: 'Who is most likely to accidentally send a screenshot to the person it is about?', fr: 'Qui est le plus susceptible d’envoyer une capture d’écran à la personne concernée ?' },
+  { id: 'cha-46', pack: 'chaos', en: 'Who is most likely to set off the smoke alarm while making toast?', fr: 'Qui est le plus susceptible de déclencher l’alarme incendie en faisant griller du pain ?' },
+  { id: 'cha-47', pack: 'chaos', en: 'Who is most likely to join the wrong queue for 20 minutes without noticing?', fr: 'Qui est le plus susceptible de faire la mauvaise file pendant 20 minutes sans s’en rendre compte ?' },
+  { id: 'cha-48', pack: 'chaos', en: 'Who is most likely to reply "you too!" when a waiter says "enjoy your meal"?', fr: 'Qui est le plus susceptible de répondre « vous aussi ! » quand le serveur dit « bon appétit » ?' },
+  { id: 'cha-49', pack: 'chaos', en: 'Who is most likely to lose their phone while holding it in their hand?', fr: 'Qui est le plus susceptible de chercher son téléphone alors qu’il l’a dans la main ?' },
+  { id: 'cha-50', pack: 'chaos', en: 'Who is most likely to order the spiciest dish on the menu and instantly regret it?', fr: 'Qui est le plus susceptible de commander le plat le plus épicé et de le regretter aussitôt ?' },
+  { id: 'cha-51', pack: 'chaos', en: 'Who is most likely to get on the wrong train and just accept their new life?', fr: 'Qui est le plus susceptible de prendre le mauvais train et d’accepter son sort ?' },
+  { id: 'cha-52', pack: 'chaos', en: 'Who is most likely to drop their phone face-down in a puddle?', fr: 'Qui est le plus susceptible de faire tomber son téléphone écran vers le bas dans une flaque ?' },
+  { id: 'cha-53', pack: 'chaos', en: 'Who is most likely to accidentally walk into a glass door?', fr: 'Qui est le plus susceptible de foncer dans une porte vitrée ?' },
+  { id: 'cha-54', pack: 'chaos', en: 'Who is most likely to start a DIY project and leave it half-finished for a year?', fr: 'Qui est le plus susceptible de commencer un bricolage et de le laisser à moitié fini un an ?' },
+  { id: 'cha-55', pack: 'chaos', en: 'Who is most likely to forget why they walked into a room three times in a row?', fr: 'Qui est le plus susceptible d’oublier pourquoi il est entré dans une pièce trois fois de suite ?' },
+  { id: 'cha-56', pack: 'chaos', en: 'Who is most likely to try to pay with a loyalty card instead of a bank card?', fr: 'Qui est le plus susceptible d’essayer de payer avec une carte de fidélité ?' },
+  { id: 'cha-57', pack: 'chaos', en: 'Who is most likely to accidentally mute themselves for an entire video call?', fr: 'Qui est le plus susceptible de parler micro coupé pendant tout un appel vidéo ?' },
+  { id: 'cha-58', pack: 'chaos', en: 'Who is most likely to eat the last biscuit and put the empty tin back in the cupboard?', fr: 'Qui est le plus susceptible de manger le dernier biscuit et de remettre la boîte vide ?' },
+  { id: 'cha-59', pack: 'chaos', en: 'Who is most likely to get banned from a karaoke bar for taking it too seriously?', fr: 'Qui est le plus susceptible de prendre le karaoké beaucoup trop au sérieux ?' },
+  { id: 'cha-60', pack: 'chaos', en: 'Who is most likely to impulse-buy something ridiculous at 2am?', fr: 'Qui est le plus susceptible de faire un achat impulsif absurde à 2h du matin ?' },
+  // ===================== EXTRA DEEP / SPICY (18) =====================
+  { id: 'dep-43', pack: 'deep', en: 'Who is most likely to cancel plans at the last minute and feel pure relief?', fr: 'Qui est le plus susceptible d’annuler un plan à la dernière minute avec un immense soulagement ?' },
+  { id: 'dep-44', pack: 'deep', en: 'Who is most likely to leave a message on read for 4 days while still posting stories?', fr: 'Qui est le plus susceptible de laisser un message en vu 4 jours tout en postant des stories ?' },
+  { id: 'dep-45', pack: 'deep', en: 'Who is most likely to pretend they have seen a famous film so they do not feel left out?', fr: 'Qui est le plus susceptible de faire semblant d’avoir vu un film culte ?' },
+  { id: 'dep-46', pack: 'deep', en: 'Who is most likely to hold a polite grudge for over a decade?', fr: 'Qui est le plus susceptible de garder une rancune polie pendant plus de dix ans ?' },
+  { id: 'dep-47', pack: 'deep', en: 'Who is most likely to quietly judge everyone else’s driving?', fr: 'Qui est le plus susceptible de juger silencieusement la conduite de tout le monde ?' },
+  { id: 'dep-48', pack: 'deep', en: 'Who is most likely to say "I don’t mind" when they definitely mind?', fr: 'Qui est le plus susceptible de dire « peu importe » alors que ça compte vraiment ?' },
+  { id: 'dep-49', pack: 'deep', en: 'Who is most likely to secretly check the menu online two days before going to a restaurant?', fr: 'Qui est le plus susceptible de regarder le menu en ligne deux jours avant le resto ?' },
+  { id: 'dep-50', pack: 'deep', en: 'Who is most likely to win an argument using a completely made-up statistic?', fr: 'Qui est le plus susceptible de gagner un débat avec une statistique inventée ?' },
+  { id: 'dep-51', pack: 'deep', en: 'Who is most likely to vanish from a party without saying goodbye to anyone?', fr: 'Qui est le plus susceptible de filer à l’anglaise sans dire au revoir ?' },
+  { id: 'dep-52', pack: 'deep', en: 'Who is most likely to stalk someone’s LinkedIn before meeting them?', fr: 'Qui est le plus susceptible de fouiller le LinkedIn de quelqu’un avant de le rencontrer ?' },
+  { id: 'dep-53', pack: 'deep', en: 'Who is most likely to secretly think they are the best cook in this room?', fr: 'Qui est le plus susceptible de se croire secrètement le meilleur cuisinier de la pièce ?' },
+  { id: 'dep-54', pack: 'deep', en: 'Who is most likely to rehearse a phone call before dialling?', fr: 'Qui est le plus susceptible de répéter un appel téléphonique avant de composer ?' },
+  { id: 'dep-55', pack: 'deep', en: 'Who is most likely to buy something expensive and hide the price tag?', fr: 'Qui est le plus susceptible d’acheter quelque chose de cher et de cacher l’étiquette ?' },
+  { id: 'dep-56', pack: 'deep', en: 'Who is most likely to get way too competitive at a casual board game?', fr: 'Qui est le plus susceptible de devenir bien trop compétitif sur un simple jeu de société ?' },
+  { id: 'dep-57', pack: 'deep', en: 'Who is most likely to tell a story that gets slightly more dramatic every time?', fr: 'Qui est le plus susceptible d’exagérer un peu plus son histoire à chaque fois ?' },
+  { id: 'dep-58', pack: 'deep', en: 'Who is most likely to keep an unread work email closed on purpose for peace of mind?', fr: 'Qui est le plus susceptible de laisser un mail pro non lu exprès pour rester tranquille ?' },
+  { id: 'dep-59', pack: 'deep', en: 'Who is most likely to survive longest on a desert island?', fr: 'Qui est le plus susceptible de survivre le plus longtemps sur une île déserte ?' },
+  { id: 'dep-60', pack: 'deep', en: 'Who is most likely to accidentally spill a secret within 24 hours?', fr: 'Qui est le plus susceptible de lâcher un secret par erreur en moins de 24 heures ?' },
 ];
 
-function loadRecentIds() {
-  try {
-    const raw = localStorage.getItem(RECENT_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveRecentIds(ids) {
-  try {
-    // Keep at most 100 recent IDs so the pool always refreshes cleanly
-    localStorage.setItem(RECENT_KEY, JSON.stringify(ids.slice(-100)));
-  } catch {
-    // Ignore storage errors
-  }
-}
+const QUEUE_KEY_PREFIX = 'hotseat_deck_queue_v2:';
 
 function shuffle(arr) {
   const copy = [...arr];
@@ -802,18 +842,62 @@ function shuffle(arr) {
   return copy;
 }
 
+function loadQueueState(pack) {
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY_PREFIX + pack);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && Array.isArray(parsed.queue)) {
+      return { queue: parsed.queue, recent: Array.isArray(parsed.recent) ? parsed.recent : [] };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return { queue: [], recent: [] };
+}
+
+function saveQueueState(pack, state) {
+  try {
+    localStorage.setItem(
+      QUEUE_KEY_PREFIX + pack,
+      JSON.stringify({ queue: state.queue, recent: state.recent.slice(-5) })
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function drawPrompts(pack = 'all', count = 10) {
   const pool = pack === 'all' ? PROMPTS : PROMPTS.filter((p) => p.pack === pack);
-  const recentSet = new Set(loadRecentIds());
+  const byId = new Map(pool.map((p) => [p.id, p]));
+  const state = loadQueueState(pack);
 
-  const fresh = shuffle(pool.filter((p) => !recentSet.has(p.id)));
-  const stale = shuffle(pool.filter((p) => recentSet.has(p.id)));
+  let queue = state.queue.filter((id) => byId.has(id));
+  let recent = state.recent.filter((id) => byId.has(id));
+  const selected = [];
+  const chosenSet = new Set();
 
-  const selected = [...fresh, ...stale].slice(0, Math.min(count, pool.length));
+  const refill = () => {
+    const recentTail = recent.slice(-5);
+    const tailSet = new Set(recentTail);
+    const main = shuffle(pool.map((p) => p.id).filter((id) => !tailSet.has(id) && !chosenSet.has(id)));
+    const tail = shuffle(recentTail.filter((id) => !chosenSet.has(id)));
+    queue = [...main, ...tail];
+  };
 
-  // Persist newly drawn IDs so subsequent games avoid repeating them
-  const nextRecent = [...loadRecentIds().filter((id) => !selected.some((s) => s.id === id)), ...selected.map((s) => s.id)];
-  saveRecentIds(nextRecent);
+  const target = Math.min(count, pool.length);
+  while (selected.length < target) {
+    if (queue.length === 0) refill();
+    if (queue.length === 0) break;
+    const nextId = queue.shift();
+    if (chosenSet.has(nextId)) continue;
+    const item = byId.get(nextId);
+    if (item) {
+      selected.push(item);
+      chosenSet.add(nextId);
+      recent.push(nextId);
+    }
+  }
 
+  saveQueueState(pack, { queue, recent });
   return selected;
 }

@@ -1726,11 +1726,11 @@ button:disabled {
   font-size: 0.85rem;
 }
 
-/* === PINE & OCHRE — SAUL BASS CUT-PAPER (STAGE 1: WHISPER ACCENT ±0.7°) === */
+/* === BOARDROOM CLASSIC (SAUL BASS CUT-PAPER PINE & OCHRE) === */
 :root {
   --bg: #14453a !important;
   --bg-elevated: #111312 !important;
-  --bg-card: #1a2621 !important;
+  --bg-card: #111312 !important;
   --text: #f4ebd9 !important;
   --text-muted: #c2d1c8 !important;
   --surface: #111312 !important;
@@ -1741,37 +1741,163 @@ button:disabled {
 }
 html, body, #root {
   background-color: #14453a !important;
-  background-image: radial-gradient(rgba(0,0,0,0.085) 1px, transparent 0) !important;
+  background-image: radial-gradient(rgba(0,0,0,0.09) 1px, transparent 0) !important;
   background-size: 7px 7px !important;
   color: #f4ebd9 !important;
 }
-/* Variable in-game cards get subtle ±0.7° Whisper Accent */
-.song-card:nth-child(odd),
-.easel-card:nth-child(odd),
-.duel-card:first-child {
-  transform: rotate(-0.7deg);
+.prompt-hero-card,
+.phone-prompt-card {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border: 2px solid #111312 !important;
+  border-radius: 4px !important;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32) !important;
+  backdrop-filter: none !important;
 }
-.song-card:nth-child(even),
-.easel-card:nth-child(even),
-.duel-card:last-child {
-  transform: rotate(0.7deg);
+.prompt-hero-card::before,
+.prompt-hero-card::after {
+  display: none !important;
 }
-.stage-card, .panel, .timeline-row, .phone-card {
-  border-radius: 6px !important;
-  box-shadow: 5px 5px 0 rgba(0,0,0,0.28) !important;
+.prompt-hero-text,
+.phone-prompt-text {
+  color: #111312 !important;
+  text-shadow: none !important;
+  background: none !important;
+  -webkit-text-fill-color: #111312 !important;
 }
-.stage-card {
+.prompt-hero-sub {
+  color: #4a524d !important;
+}
+.hotseat-spotlight,
+.reveal-chart-card,
+.lobby-card,
+.podium-card,
+.leaderboard-card,
+.stage-card,
+.panel,
+.phone-card {
   background: #111312 !important;
-  border: 2px solid rgba(244,235,217,0.22) !important;
+  color: #f4ebd9 !important;
+  border: 2px solid #0b0d0c !important;
+  border-radius: 4px !important;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32) !important;
+  backdrop-filter: none !important;
+}
+.spotlight-badge {
+  background: #e59f3c !important;
+  color: #111312 !important;
+  border: 2px solid #111312 !important;
+  border-radius: 3px !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+.reveal-prompt-mini {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border: 2px solid #111312 !important;
+  border-radius: 4px !important;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.28) !important;
+  font-weight: 900 !important;
+}
+.bar-row {
+  background: #18201d !important;
+  border: 2px solid #0b0d0c !important;
+  border-radius: 4px !important;
+  padding: 12px 14px !important;
+}
+.bar-row.is-winner {
+  border-color: #e59f3c !important;
+}
+.bar-track {
+  background: #0b0d0c !important;
+  border: 2px solid #0b0d0c !important;
+  border-radius: 2px !important;
+  height: 22px !important;
+  padding: 2px !important;
+}
+.bar-fill {
+  background: #f4ebd9 !important;
+  border-radius: 1px !important;
+  box-shadow: none !important;
+}
+.bar-row.is-winner .bar-fill {
+  background: #e59f3c !important;
+}
+.voter-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+}
+.voter-tags-label {
+  color: #b8c7be !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+.voter-tag {
+  background: #111312 !important;
+  color: #f4ebd9 !important;
+  border: 1.5px solid rgba(244, 235, 217, 0.3) !important;
+  border-radius: 3px !important;
+  padding: 3px 8px !important;
+  font-weight: 800 !important;
+  font-size: 0.8rem !important;
+}
+.vote-card,
+.vote-option-btn {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border: 2px solid #111312 !important;
+  border-radius: 4px !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3) !important;
+  font-weight: 800 !important;
+}
+.vote-card:nth-child(odd) {
+  transform: rotate(-0.5deg);
+}
+.vote-card:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+.vote-card.selected,
+.vote-card.is-selected,
+.vote-option-btn.selected {
+  background: #e59f3c !important;
+  color: #111312 !important;
+  border-color: #111312 !important;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4) !important;
+}
+.pack-tag,
+.countdown-badge,
+.voted-counter-pill,
+.voter-pill {
+  background: #111312 !important;
+  color: #f4ebd9 !important;
+  border: 1.5px solid rgba(244, 235, 217, 0.25) !important;
+  border-radius: 4px !important;
+}
+.voter-pill.voted {
+  border-color: #e59f3c !important;
+  color: #e59f3c !important;
 }
 .btn-primary {
   background: #e59f3c !important;
   color: #111312 !important;
+  border: 2px solid #111312 !important;
   border-radius: 4px !important;
-  box-shadow: 3px 3px 0 rgba(0,0,0,0.3) !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3) !important;
+  font-weight: 900 !important;
 }
 .btn-primary:hover:not(:disabled) {
   background: #f0b152 !important;
+}
+.btn-secondary {
+  background: #111312 !important;
+  color: #f4ebd9 !important;
+  border: 2px solid rgba(244, 235, 217, 0.28) !important;
+  border-radius: 4px !important;
 }
 
 
