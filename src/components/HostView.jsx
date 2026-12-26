@@ -70,10 +70,7 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
       ? `${window.location.origin}${window.location.pathname}?room=${roomCode}&lang=${lang}`
       : `https://boardroomarcade.com/?room=${roomCode}`;
 
-  const displayUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.host}${window.location.pathname}`.replace(/\/$/, '')
-      : 'boardroomarcade.com';
+  const displayUrl = 'boardroomarcade.com';
 
   // Generate QR code whenever roomCode or lang changes
   useEffect(() => {
