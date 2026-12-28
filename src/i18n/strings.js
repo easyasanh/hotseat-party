@@ -25,6 +25,7 @@ export const STRINGS = {
     packDeep: 'Spicy / Honest',
     roundsLabel: 'Rounds',
     voteTimerLabel: 'Vote Timer',
+    timerOff: 'Off',
     showVotersLabel: 'Show Who Voted For Whom',
     on: 'ON',
     off: 'OFF',
@@ -96,7 +97,7 @@ export const STRINGS = {
       'Affichez sur le grand écran, votez secrètement sur vos téléphones, mettez vos amis sur la Sellette, et gagnez des points en lisant la salle.',
     hostOnProjector: 'Animer sur le Grand Écran',
     hostOnProjectorDesc:
-      'Ouvrez sur votre ordinateur connecté à la télé. Affiche les questions, les votes en direct et le classement.',
+      'Ouvrez sur votre ordinateur connecté au grand écran. Affiche les questions, les votes en direct et le classement.',
     joinOnPhone: 'Rejoindre sur Téléphone',
     joinOnPhoneDesc:
       'Entrez le code à 4 lettres pour voter secrètement pour la personne qui correspond le mieux !',
@@ -116,6 +117,7 @@ export const STRINGS = {
     packDeep: 'Piquant / Honnête',
     roundsLabel: 'Manches',
     voteTimerLabel: 'Temps de Vote',
+    timerOff: 'Sans',
     showVotersLabel: 'Afficher qui a voté pour qui',
     on: 'OUI',
     off: 'NON',
@@ -157,7 +159,7 @@ export const STRINGS = {
     roomNotFoundHint: 'Vérifiez le code à 4 lettres sur le grand écran et réessayez.',
     retry: 'Réessayer',
     leaveRoom: 'Quitter',
-    youAreIn: 'Vous êtes dedans !',
+    youAreIn: 'Vous êtes connecté !',
     waitingForHostStart: "En attente que l'hôte lance HotSeat...",
     whoFitsBest: 'Touchez qui correspond le mieux :',
     voteLocked: 'Vote enregistré !',

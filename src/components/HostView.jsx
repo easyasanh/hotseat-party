@@ -39,7 +39,7 @@ import { getStrings } from '../i18n/strings';
 import { sfx } from '../audio/sfx';
 
 const ROUND_OPTIONS = [5, 8, 10, 15, 20];
-const TIMER_OPTIONS = [15, 20, 25, 30, 45];
+const TIMER_OPTIONS = [0, 15, 20, 25, 30, 45];
 const PACK_OPTIONS = ['all', 'family', 'chaos', 'deep'];
 
 function getInitials(name) {
@@ -48,8 +48,17 @@ function getInitials(name) {
   return (name || '?').slice(0, 2).toUpperCase();
 }
 
-export default function HostView({ initialRoomCode, fromLobby, lang, onLangChange, onBack }) {
-  const [roomCode] = useState(() => (initialRoomCode ? initialRoomCode.toUpperCase() : generateRoomCode()));
+export default function HostView({
+  initialRoomCode,
+  fromLobby,
+  isEmbedded = false,
+  lang,
+  onLangChange,
+  onBack,
+}) {
+  const [roomCode] = useState(() =>
+    initialRoomCode ? initialRoomCode.toUpperCase() : generateRoomCode()
+  );
   const [gameState, setGameState] = useState(() => createInitialState(roomCode));
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -59,8 +68,9 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
 
   const netRef = useRef(null);
   const stateRef = useRef(gameState);
-  const autoRevealTimerRef = useRef(null);
   const lastTickSecRef = useRef(null);
+  const prevVotesRef = useRef({});
+  const awardedMatchRef = useRef(null);
 
   stateRef.current = gameState;
   const t = getStrings(lang);
@@ -72,18 +82,19 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
 
   const displayUrl = 'boardroomarcade.com';
 
-  // Generate QR code whenever roomCode or lang changes
+  // Generate QR code whenever roomCode or lang changes (standalone only)
   useEffect(() => {
+    if (isEmbedded) return;
     QRCode.toDataURL(joinUrl, {
       width: 240,
       margin: 1,
-      color: { dark: '#0b0c15', light: '#ffffff' },
+      color: { dark: '#111312', light: '#f4ebd9' },
     })
       .then(setQrDataUrl)
       .catch(() => {});
-  }, [joinUrl]);
+  }, [joinUrl, isEmbedded]);
 
-  // Load lobby launch settings if launched from Hariz Party Hub
+  // Load lobby launch settings if launched from Party Hub
   useEffect(() => {
     let active = true;
     loadLobbyLaunchSettings(roomCode).then((launchSettings) => {
@@ -95,7 +106,10 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
       if (launchSettings.pack && PACK_OPTIONS.includes(launchSettings.pack)) {
         patch.pack = launchSettings.pack;
       }
-      if (typeof launchSettings.voteSeconds === 'number' && launchSettings.voteSeconds >= 10) {
+      if (
+        typeof launchSettings.voteSeconds === 'number' &&
+        (launchSettings.voteSeconds === 0 || launchSettings.voteSeconds >= 10)
+      ) {
         patch.voteSeconds = launchSettings.voteSeconds;
       }
       if (Object.keys(patch).length > 0) {
@@ -107,7 +121,7 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
     };
   }, [roomCode]);
 
-  // Initialize HostNetwork
+  // Initialize HostNetwork (pure state transitions inside setGameState; side effects live in useEffects!)
   useEffect(() => {
     const net = new HostNetwork({
       roomCode,
@@ -125,30 +139,7 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
           );
         } else if (msg.type === 'ACTION' && msg.action === 'VOTE') {
           const targetId = msg.payload?.targetId;
-          let shouldAutoReveal = false;
-          let didChange = false;
-
-          setGameState((prev) => {
-            const res = submitVote(prev, playerId, targetId);
-            shouldAutoReveal = res.allVoted;
-            didChange = res.changed;
-            return res.state;
-          });
-
-          if (didChange) {
-            sfx.playVoteIn();
-          }
-
-          if (shouldAutoReveal && !autoRevealTimerRef.current) {
-            autoRevealTimerRef.current = setTimeout(() => {
-              autoRevealTimerRef.current = null;
-              setGameState((prev) => {
-                if (prev.phase !== 'VOTING') return prev;
-                sfx.playDrumrollAndPop();
-                return revealRound(prev);
-              });
-            }, 450);
-          }
+          setGameState((prev) => submitVote(prev, playerId, targetId).state);
         }
       },
       onPlayerDisconnect: (playerId) => {
@@ -158,14 +149,42 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
 
     netRef.current = net;
     return () => {
-      if (autoRevealTimerRef.current) {
-        clearTimeout(autoRevealTimerRef.current);
-        autoRevealTimerRef.current = null;
-      }
       net.destroy();
       netRef.current = null;
     };
   }, [roomCode]);
+
+  // Play vote-in chime whenever a vote is newly cast or changed during VOTING
+  useEffect(() => {
+    if (gameState.phase !== 'VOTING') {
+      prevVotesRef.current = {};
+      return;
+    }
+    const prevVotes = prevVotesRef.current || {};
+    const curVotes = gameState.votes || {};
+    const didChange = Object.keys(curVotes).some((pid) => curVotes[pid] !== prevVotes[pid]);
+    prevVotesRef.current = curVotes;
+    if (didChange) {
+      sfx.playVoteIn();
+    }
+  }, [gameState.phase, gameState.votes]);
+
+  // Auto-reveal once all eligible connected players have voted
+  useEffect(() => {
+    if (gameState.phase !== 'VOTING' || gameState.players.length === 0) return;
+    const connected = gameState.players.filter((p) => p.connected);
+    const eligible = connected.length > 0 ? connected : gameState.players;
+    const allVoted =
+      eligible.length > 0 && eligible.every((p) => Boolean(gameState.votes[p.id]));
+    if (!allVoted) return;
+
+    const timer = setTimeout(() => {
+      sfx.playDrumrollAndPop();
+      setGameState((prev) => (prev.phase === 'VOTING' ? revealRound(prev) : prev));
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [gameState.phase, gameState.votes, gameState.players]);
 
   // Broadcast spoiler-free player views on every state update
   useEffect(() => {
@@ -201,15 +220,8 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
       }
 
       if (remaining <= 0) {
-        if (autoRevealTimerRef.current) {
-          clearTimeout(autoRevealTimerRef.current);
-          autoRevealTimerRef.current = null;
-        }
-        setGameState((prev) => {
-          if (prev.phase !== 'VOTING') return prev;
-          sfx.playDrumrollAndPop();
-          return revealRound(prev);
-        });
+        sfx.playDrumrollAndPop();
+        setGameState((prev) => (prev.phase === 'VOTING' ? revealRound(prev) : prev));
       }
     };
 
@@ -230,12 +242,32 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
     setBarsAnimated(false);
   }, [gameState.phase, gameState.roundIndex]);
 
-  // Fanfare on GAME_OVER
+  // Fanfare + Trophy Board Wiring (HARIZ_AWARD_POINTS [3, 2, 1] once per match) on GAME_OVER
   useEffect(() => {
-    if (gameState.phase === 'GAME_OVER') {
-      sfx.playFanfare();
+    if (gameState.phase !== 'GAME_OVER') return;
+    sfx.playFanfare();
+    if (gameState.players.length === 0) return;
+
+    const matchId = gameState.matchId || `hotseat_${roomCode}_${gameState.prompts.length}`;
+    if (awardedMatchRef.current === matchId) return;
+    awardedMatchRef.current = matchId;
+
+    const ranked = getRankedPlayers(gameState.players);
+    const trophyScale = [3, 2, 1];
+    const topScore = ranked[0]?.score ?? 0;
+    const entries = ranked
+      .map((p, idx) => ({
+        name: p.name,
+        color: p.color,
+        points: trophyScale[idx] || 0,
+        win: idx === 0 || (topScore > 0 && p.score === topScore),
+      }))
+      .filter((e) => e.points > 0);
+
+    if (typeof window !== 'undefined' && window.self !== window.top && entries.length > 0) {
+      window.parent.postMessage({ type: 'HARIZ_AWARD_POINTS', matchId, entries }, '*');
     }
-  }, [gameState.phase]);
+  }, [gameState.phase, gameState.matchId, gameState.players, gameState.prompts.length, roomCode]);
 
   const toggleSound = () => {
     const next = !soundEnabled;
@@ -250,10 +282,6 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
   };
 
   const handleRevealNow = () => {
-    if (autoRevealTimerRef.current) {
-      clearTimeout(autoRevealTimerRef.current);
-      autoRevealTimerRef.current = null;
-    }
     sfx.playDrumrollAndPop();
     setGameState((prev) => revealRound(prev));
   };
@@ -289,14 +317,20 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
 
   const currentPrompt = gameState.prompts[gameState.roundIndex];
   const connectedPlayers = gameState.players.filter((p) => p.connected);
-  const totalVoters = connectedPlayers.length > 0 ? connectedPlayers.length : gameState.players.length;
+  const totalVoters =
+    connectedPlayers.length > 0 ? connectedPlayers.length : gameState.players.length;
   const votedCount = Object.keys(gameState.votes).length;
   const rankedPlayers = getRankedPlayers(gameState.players);
 
-  const timerPct =
-    gameState.settings.voteSeconds > 0
-      ? Math.min(100, Math.max(0, (secondsLeft / gameState.settings.voteSeconds) * 100))
-      : 0;
+  const hasTimer = gameState.settings.voteSeconds > 0 && Boolean(gameState.voteEndsAt);
+  const timerPct = hasTimer
+    ? Math.min(100, Math.max(0, (secondsLeft / gameState.settings.voteSeconds) * 100))
+    : 0;
+
+  const majorityScorers =
+    gameState.phase === 'REVEAL' && gameState.lastReveal
+      ? gameState.players.filter((p) => gameState.lastReveal.roundDeltas[p.id]?.matched)
+      : [];
 
   return (
     <div className="host-shell">
@@ -319,20 +353,22 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
         </div>
 
         <div className="host-actions">
-          <div className="lang-switch">
-            <button
-              className={`lang-pill ${lang === 'en' ? 'active' : ''}`}
-              onClick={() => onLangChange('en')}
-            >
-              EN
-            </button>
-            <button
-              className={`lang-pill ${lang === 'fr' ? 'active' : ''}`}
-              onClick={() => onLangChange('fr')}
-            >
-              FR
-            </button>
-          </div>
+          {!isEmbedded && (
+            <div className="lang-switch">
+              <button
+                className={`lang-pill ${lang === 'en' ? 'active' : ''}`}
+                onClick={() => onLangChange('en')}
+              >
+                EN
+              </button>
+              <button
+                className={`lang-pill ${lang === 'fr' ? 'active' : ''}`}
+                onClick={() => onLangChange('fr')}
+              >
+                FR
+              </button>
+            </div>
+          )}
 
           <button
             className="icon-btn"
@@ -342,14 +378,16 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
             {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
 
-          <button
-            className="btn btn-ghost btn-sm"
-            onClick={fromLobby ? handleSwitchGameLobby : onBack}
-            disabled={returning}
-          >
-            <LogOut size={15} />
-            <span>{returning ? t.returningToLobby : fromLobby ? t.switchGameLobby : t.back}</span>
-          </button>
+          {!isEmbedded && (
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={fromLobby ? handleSwitchGameLobby : onBack}
+              disabled={returning}
+            >
+              <LogOut size={15} />
+              <span>{returning ? t.returningToLobby : fromLobby ? t.switchGameLobby : t.back}</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -357,16 +395,22 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
       {gameState.phase === 'LOBBY' && (
         <main className="host-lobby">
           <section className="lobby-left">
-            <div className="qr-card">
-              <div className="qr-frame">
-                {qrDataUrl ? <img src={qrDataUrl} alt="Join QR Code" /> : <div className="qr-placeholder" />}
+            {!isEmbedded && (
+              <div className="qr-card">
+                <div className="qr-frame">
+                  {qrDataUrl ? (
+                    <img src={qrDataUrl} alt="Join QR Code" />
+                  ) : (
+                    <div className="qr-placeholder" />
+                  )}
+                </div>
+                <div className="qr-meta">
+                  <div className="qr-hint">{t.scanToJoin}</div>
+                  <div className="qr-url">{displayUrl}</div>
+                  <div className="qr-big-code">{roomCode}</div>
+                </div>
               </div>
-              <div className="qr-meta">
-                <div className="qr-hint">{t.scanToJoin}</div>
-                <div className="qr-url">{displayUrl}</div>
-                <div className="qr-big-code">{roomCode}</div>
-              </div>
-            </div>
+            )}
 
             <div className="settings-card">
               <h3 className="section-title">{t.gameSettings}</h3>
@@ -397,7 +441,9 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
                     {ROUND_OPTIONS.map((r) => (
                       <button
                         key={r}
-                        className={`choice-chip compact ${gameState.settings.rounds === r ? 'active' : ''}`}
+                        className={`choice-chip compact ${
+                          gameState.settings.rounds === r ? 'active' : ''
+                        }`}
                         onClick={() => setGameState((prev) => updateSettings(prev, { rounds: r }))}
                       >
                         {r}
@@ -412,10 +458,14 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
                     {TIMER_OPTIONS.map((sec) => (
                       <button
                         key={sec}
-                        className={`choice-chip compact ${gameState.settings.voteSeconds === sec ? 'active' : ''}`}
-                        onClick={() => setGameState((prev) => updateSettings(prev, { voteSeconds: sec }))}
+                        className={`choice-chip compact ${
+                          gameState.settings.voteSeconds === sec ? 'active' : ''
+                        }`}
+                        onClick={() =>
+                          setGameState((prev) => updateSettings(prev, { voteSeconds: sec }))
+                        }
                       >
-                        {sec}s
+                        {sec === 0 ? t.timerOff : `${sec}s`}
                       </button>
                     ))}
                   </div>
@@ -434,7 +484,11 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
                     )
                   }
                 >
-                  {gameState.settings.showVoterBreakdown ? <Eye size={15} /> : <EyeOff size={15} />}
+                  {gameState.settings.showVoterBreakdown ? (
+                    <Eye size={15} />
+                  ) : (
+                    <EyeOff size={15} />
+                  )}
                   <span>{gameState.settings.showVoterBreakdown ? t.on : t.off}</span>
                 </button>
               </div>
@@ -451,7 +505,7 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
 
               {gameState.players.length === 0 ? (
                 <div className="empty-players">
-                  <Flame size={42} className="empty-flame" />
+                  <Flame size={38} className="empty-flame" />
                   <p>{t.waitingForPlayers}</p>
                 </div>
               ) : (
@@ -487,7 +541,7 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
                   disabled={gameState.players.length < 2}
                   onClick={handleStart}
                 >
-                  <Play size={22} />
+                  <Play size={20} />
                   <span>{t.startGame}</span>
                 </button>
               </div>
@@ -499,12 +553,14 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
       {/* ==================== VOTING PHASE ==================== */}
       {gameState.phase === 'VOTING' && currentPrompt && (
         <main className="host-stage">
-          <div className="timer-bar-wrap">
-            <div
-              className={`timer-bar-fill ${secondsLeft <= 5 ? 'urgent' : ''}`}
-              style={{ width: `${timerPct}%` }}
-            />
-          </div>
+          {hasTimer && (
+            <div className="timer-bar-wrap">
+              <div
+                className={`timer-bar-fill ${secondsLeft <= 5 ? 'urgent' : ''}`}
+                style={{ width: `${timerPct}%` }}
+              />
+            </div>
+          )}
 
           <div className="stage-meta-row">
             <div className="pack-tag">
@@ -516,10 +572,12 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
               </span>
             </div>
 
-            <div className={`countdown-badge ${secondsLeft <= 5 ? 'urgent' : ''}`}>
-              <Clock size={18} />
-              <span>{secondsLeft}s</span>
-            </div>
+            {hasTimer && (
+              <div className={`countdown-badge ${secondsLeft <= 5 ? 'urgent' : ''}`}>
+                <Clock size={18} />
+                <span>{secondsLeft}s</span>
+              </div>
+            )}
 
             <div className="voted-counter-pill">
               <Check size={16} />
@@ -540,7 +598,9 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
               return (
                 <div
                   key={p.id}
-                  className={`voter-pill ${hasVoted ? 'voted' : ''} ${!p.connected ? 'offline' : ''}`}
+                  className={`voter-pill ${hasVoted ? 'voted' : ''} ${
+                    !p.connected ? 'offline' : ''
+                  }`}
                 >
                   <span className="avatar-mini" style={{ background: p.color }}>
                     {hasVoted ? <Check size={14} strokeWidth={3} /> : getInitials(p.name)}
@@ -559,150 +619,161 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
         </main>
       )}
 
-      {/* ==================== REVEAL PHASE ==================== */}
+      {/* ==================== REVEAL PHASE (2-COLUMN FIT) ==================== */}
       {gameState.phase === 'REVEAL' && gameState.lastReveal && (
         <main className="host-reveal">
           <div className="reveal-prompt-mini">
             {lang === 'fr' ? gameState.lastReveal.prompt?.fr : gameState.lastReveal.prompt?.en}
           </div>
 
-          {/* Hot Seat Winner Spotlight */}
-          {gameState.lastReveal.winnerIds.length === 0 ? (
-            <div className="hotseat-spotlight empty">
-              <h2>{t.noVotesCast}</h2>
-            </div>
-          ) : (
-            <div className="hotseat-spotlight">
-              <div className="spotlight-badge">
-                <Flame size={18} />
-                <span>
-                  {gameState.lastReveal.winnerIds.length > 1 ? t.tiedHotSeat : t.inTheHotSeat}
-                </span>
-                <Crown size={18} />
-              </div>
+          <div className="reveal-two-col">
+            <div className="reveal-left-col">
+              {/* Hot Seat Winner Spotlight */}
+              {gameState.lastReveal.winnerIds.length === 0 ? (
+                <div className="hotseat-spotlight empty">
+                  <h2>{t.noVotesCast}</h2>
+                </div>
+              ) : (
+                <div className="hotseat-spotlight">
+                  <div className="spotlight-badge">
+                    <Flame size={16} />
+                    <span>
+                      {gameState.lastReveal.winnerIds.length > 1
+                        ? t.tiedHotSeat
+                        : t.inTheHotSeat}
+                    </span>
+                    <Crown size={16} />
+                  </div>
 
-              <div className="spotlight-winners">
-                {gameState.lastReveal.winnerIds.map((wid) => {
-                  const p = gameState.players.find((pl) => pl.id === wid);
-                  if (!p) return null;
-                  return (
-                    <div key={wid} className="winner-hero-chip" style={{ '--pcolor': p.color }}>
-                      <div className="winner-avatar" style={{ background: p.color }}>
-                        <Crown size={22} className="winner-crown-float" />
-                        {getInitials(p.name)}
-                      </div>
-                      <span className="winner-name">{p.name}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Animated Live Bar Chart */}
-          <div className="reveal-chart-card">
-            <div className="reveal-chart-head">
-              <span className="chart-title">
-                {gameState.lastReveal.totalVotes}{' '}
-                {t.votesWord(gameState.lastReveal.totalVotes)}
-              </span>
-              <button
-                className={`toggle-pill small ${gameState.settings.showVoterBreakdown ? 'on' : ''}`}
-                onClick={() =>
-                  setGameState((prev) =>
-                    updateSettings(prev, {
-                      showVoterBreakdown: !prev.settings.showVoterBreakdown,
-                    })
-                  )
-                }
-              >
-                {gameState.settings.showVoterBreakdown ? <Eye size={14} /> : <EyeOff size={14} />}
-                <span>{t.showVotersLabel}</span>
-              </button>
-            </div>
-
-            <div className="bar-chart">
-              {gameState.lastReveal.tally
-                .filter((row) => row.count > 0)
-                .map((row) => {
-                  const isWinner = gameState.lastReveal.winnerIds.includes(row.playerId);
-                  return (
-                    <div
-                      key={row.playerId}
-                      className={`bar-row ${isWinner ? 'is-winner' : ''}`}
-                    >
-                      <div className="bar-row-top">
-                        <div className="bar-label">
-                          <span className="avatar-mini" style={{ background: row.color }}>
-                            {getInitials(row.name)}
-                          </span>
-                          <span className="bar-player-name">{row.name}</span>
-                          {isWinner && <Flame size={16} className="inline-flame" />}
-                        </div>
-                        <div className="bar-stats">
-                          <span className="bar-pct">{row.pct}%</span>
-                          <span className="bar-count">
-                            ({row.count} {t.votesWord(row.count)})
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bar-track">
+                  <div className="spotlight-winners">
+                    {gameState.lastReveal.winnerIds.map((wid) => {
+                      const p = gameState.players.find((pl) => pl.id === wid);
+                      if (!p) return null;
+                      return (
                         <div
-                          className="bar-fill"
-                          style={{
-                            width: barsAnimated ? `${Math.max(row.pct, 4)}%` : '0%',
-                            background: isWinner
-                              ? `linear-gradient(90deg, ${row.color}, #f59e0b)`
-                              : row.color,
-                          }}
-                        />
-                      </div>
-
-                      {gameState.settings.showVoterBreakdown && row.voters.length > 0 && (
-                        <div className="voter-tags">
-                          <span className="voter-tags-label">{t.votedBy}:</span>
-                          {row.voters.map((v) => (
-                            <span
-                              key={v.id}
-                              className="voter-tag"
-                              style={{ borderColor: v.color }}
-                            >
-                              <span className="dot" style={{ background: v.color }} />
-                              {v.name}
-                            </span>
-                          ))}
+                          key={wid}
+                          className="winner-hero-chip"
+                          style={{ '--pcolor': p.color }}
+                        >
+                          <div className="winner-avatar" style={{ background: p.color }}>
+                            <Crown size={20} className="winner-crown-float" />
+                            {getInitials(p.name)}
+                          </div>
+                          <span className="winner-name">{p.name}</span>
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-          {/* Majority Scorers Strip */}
-          {gameState.lastReveal.winnerIds.length > 0 && (
-            <div className="majority-strip">
-              <span className="majority-label">
-                <Sparkles size={16} /> {t.majorityWinners}:
-              </span>
-              <div className="majority-chips">
-                {gameState.players
-                  .filter((p) => gameState.lastReveal.roundDeltas[p.id]?.matched)
-                  .map((p) => {
-                    const d = gameState.lastReveal.roundDeltas[p.id];
+              {/* Majority Scorers Strip */}
+              {majorityScorers.length > 0 && (
+                <div className="majority-strip">
+                  <span className="majority-label">
+                    <Sparkles size={15} /> {t.majorityWinners}:
+                  </span>
+                  <div className="majority-chips">
+                    {majorityScorers.map((p) => {
+                      const d = gameState.lastReveal.roundDeltas[p.id];
+                      return (
+                        <span key={p.id} className="score-chip">
+                          <span className="dot" style={{ background: p.color }} />
+                          <span>{p.name}</span>
+                          <span className="score-plus">+{d.points}</span>
+                          {d.bonus > 0 && <span className="streak-tag">🔥 {d.newStreak}x</span>}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Animated Live Bar Chart */}
+            <div className="reveal-chart-card">
+              <div className="reveal-chart-head">
+                <span className="chart-title">
+                  {gameState.lastReveal.totalVotes}{' '}
+                  {t.votesWord(gameState.lastReveal.totalVotes)}
+                </span>
+                <button
+                  className={`toggle-pill small ${
+                    gameState.settings.showVoterBreakdown ? 'on' : ''
+                  }`}
+                  onClick={() =>
+                    setGameState((prev) =>
+                      updateSettings(prev, {
+                        showVoterBreakdown: !prev.settings.showVoterBreakdown,
+                      })
+                    )
+                  }
+                >
+                  {gameState.settings.showVoterBreakdown ? (
+                    <Eye size={14} />
+                  ) : (
+                    <EyeOff size={14} />
+                  )}
+                  <span>{t.showVotersLabel}</span>
+                </button>
+              </div>
+
+              <div className="bar-chart">
+                {gameState.lastReveal.tally
+                  .filter((row) => row.count > 0)
+                  .map((row) => {
+                    const isWinner = gameState.lastReveal.winnerIds.includes(row.playerId);
                     return (
-                      <span key={p.id} className="score-chip">
-                        <span className="dot" style={{ background: p.color }} />
-                        <span>{p.name}</span>
-                        <span className="score-plus">+{d.points}</span>
-                        {d.bonus > 0 && <span className="streak-tag">🔥 {d.newStreak}x</span>}
-                      </span>
+                      <div
+                        key={row.playerId}
+                        className={`bar-row ${isWinner ? 'is-winner' : ''}`}
+                      >
+                        <div className="bar-row-top">
+                          <div className="bar-label">
+                            <span className="avatar-mini" style={{ background: row.color }}>
+                              {getInitials(row.name)}
+                            </span>
+                            <span className="bar-player-name">{row.name}</span>
+                            {isWinner && <Flame size={15} className="inline-flame" />}
+                          </div>
+                          <div className="bar-stats">
+                            <span className="bar-pct">{row.pct}%</span>
+                            <span className="bar-count">
+                              ({row.count} {t.votesWord(row.count)})
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="bar-track">
+                          <div
+                            className="bar-fill"
+                            style={{
+                              width: barsAnimated ? `${Math.max(row.pct, 4)}%` : '0%',
+                            }}
+                          />
+                        </div>
+
+                        {gameState.settings.showVoterBreakdown && row.voters.length > 0 && (
+                          <div className="voter-tags">
+                            <span className="voter-tags-label">{t.votedBy}:</span>
+                            {row.voters.map((v) => (
+                              <span
+                                key={v.id}
+                                className="voter-tag"
+                                style={{ borderColor: v.color }}
+                              >
+                                <span className="dot" style={{ background: v.color }} />
+                                {v.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
               </div>
             </div>
-          )}
+          </div>
 
           <div className="stage-bottom-bar">
             <button className="btn btn-primary btn-lg" onClick={handleNext}>
@@ -711,99 +782,106 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
                   ? t.seeFinalResults
                   : t.nextPrompt}
               </span>
-              <ArrowRight size={20} />
+              <ArrowRight size={19} />
             </button>
           </div>
         </main>
       )}
 
-      {/* ==================== GAME OVER PHASE ==================== */}
+      {/* ==================== GAME OVER PHASE (COMPACT 722PX FIT) ==================== */}
       {gameState.phase === 'GAME_OVER' && (
         <main className="host-gameover">
           <div className="gameover-header">
             <div className="spotlight-badge">
-              <Trophy size={18} />
+              <Trophy size={16} />
               <span>{t.gameOver}</span>
             </div>
             <h1>{t.finalPodium}</h1>
           </div>
 
-          {/* Top 3 Podium */}
-          <div className="podium-row">
-            {[1, 0, 2].map((rankIdx) => {
-              const p = rankedPlayers[rankIdx];
-              if (!p) return null;
-              const place = rankIdx + 1;
-              return (
-                <div key={p.id} className={`podium-col place-${place}`}>
-                  <div className="podium-avatar" style={{ background: p.color }}>
-                    {place === 1 && <Crown size={24} className="winner-crown-float" />}
-                    {getInitials(p.name)}
-                  </div>
-                  <div className="podium-name">{p.name}</div>
-                  <div className="podium-score">
-                    {p.score} {t.pts}
-                  </div>
-                  <div className="podium-block">#{place}</div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Superlative Awards */}
-          {gameState.awards.length > 0 && (
-            <section className="awards-section">
-              <h3 className="section-title centered">{t.superlatives}</h3>
-              <div className="awards-grid">
-                {gameState.awards.map((aw) => {
-                  const title =
-                    aw.key === 'hotSeatMagnet'
-                      ? t.awardHotSeatMagnet
-                      : aw.key === 'streak'
-                      ? t.awardStreak
-                      : t.awardUntouchable;
-                  const desc =
-                    aw.key === 'hotSeatMagnet'
-                      ? t.awardHotSeatMagnetDesc(aw.value)
-                      : aw.key === 'streak'
-                      ? t.awardStreakDesc(aw.value)
-                      : t.awardUntouchableDesc(aw.value);
-
+          <div className="gameover-body-grid">
+            <div className="gameover-podium-panel">
+              {/* Top 3 Podium */}
+              <div className="podium-row">
+                {[1, 0, 2].map((rankIdx) => {
+                  const p = rankedPlayers[rankIdx];
+                  if (!p) return null;
+                  const place = rankIdx + 1;
                   return (
-                    <div key={aw.key} className="award-card">
-                      <div className="award-emoji">{aw.emoji}</div>
-                      <div className="award-title">{title}</div>
-                      <div className="award-winner">
-                        <span className="avatar-mini" style={{ background: aw.player.color }}>
-                          {getInitials(aw.player.name)}
-                        </span>
-                        <span>{aw.player.name}</span>
+                    <div key={p.id} className={`podium-col place-${place}`}>
+                      <div className="podium-avatar" style={{ background: p.color }}>
+                        {place === 1 && <Crown size={20} className="winner-crown-float" />}
+                        {getInitials(p.name)}
                       </div>
-                      <div className="award-desc">{desc}</div>
+                      <div className="podium-name">{p.name}</div>
+                      <div className="podium-score">
+                        {p.score} {t.pts}
+                      </div>
+                      <div className="podium-block">#{place}</div>
                     </div>
                   );
                 })}
               </div>
-            </section>
-          )}
 
-          {/* Full Leaderboard */}
-          {rankedPlayers.length > 3 && (
-            <div className="full-standings">
-              {rankedPlayers.slice(3).map((p, i) => (
-                <div key={p.id} className="standing-row">
-                  <span className="standing-rank">#{i + 4}</span>
-                  <span className="avatar-mini" style={{ background: p.color }}>
-                    {getInitials(p.name)}
-                  </span>
-                  <span className="standing-name">{p.name}</span>
-                  <span className="standing-score">
-                    {p.score} {t.pts}
-                  </span>
+              {/* Full Leaderboard */}
+              {rankedPlayers.length > 3 && (
+                <div className="full-standings">
+                  {rankedPlayers.slice(3).map((p, i) => (
+                    <div key={p.id} className="standing-row">
+                      <span className="standing-rank">#{i + 4}</span>
+                      <span className="avatar-mini" style={{ background: p.color }}>
+                        {getInitials(p.name)}
+                      </span>
+                      <span className="standing-name">{p.name}</span>
+                      <span className="standing-score">
+                        {p.score} {t.pts}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          )}
+
+            {/* Superlative Awards */}
+            {gameState.awards.length > 0 && (
+              <section className="awards-section">
+                <h3 className="section-title centered">{t.superlatives}</h3>
+                <div className="awards-grid">
+                  {gameState.awards.map((aw) => {
+                    const title =
+                      aw.key === 'hotSeatMagnet'
+                        ? t.awardHotSeatMagnet
+                        : aw.key === 'streak'
+                        ? t.awardStreak
+                        : t.awardUntouchable;
+                    const desc =
+                      aw.key === 'hotSeatMagnet'
+                        ? t.awardHotSeatMagnetDesc(aw.value)
+                        : aw.key === 'streak'
+                        ? t.awardStreakDesc(aw.value)
+                        : t.awardUntouchableDesc(aw.value);
+
+                    return (
+                      <div key={aw.key} className="award-card">
+                        <div className="award-emoji">{aw.emoji}</div>
+                        <div className="award-title">{title}</div>
+                        <div className="award-winner">
+                          <span
+                            className="avatar-mini"
+                            style={{ background: aw.player.color }}
+                          >
+                            {getInitials(aw.player.name)}
+                          </span>
+                          <span>{aw.player.name}</span>
+                        </div>
+                        <div className="award-desc">{desc}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+          </div>
 
           <div className="gameover-actions">
             <button className="btn btn-primary btn-lg" onClick={handlePlayAgain}>
@@ -813,14 +891,16 @@ export default function HostView({ initialRoomCode, fromLobby, lang, onLangChang
             <button className="btn btn-secondary btn-lg" onClick={handleBackToSettings}>
               <span>{t.gameSettings}</span>
             </button>
-            <button
-              className="btn btn-ghost btn-lg"
-              onClick={handleSwitchGameLobby}
-              disabled={returning}
-            >
-              <LogOut size={18} />
-              <span>{returning ? t.returningToLobby : t.switchGameLobby}</span>
-            </button>
+            {!isEmbedded && (
+              <button
+                className="btn btn-ghost btn-lg"
+                onClick={handleSwitchGameLobby}
+                disabled={returning}
+              >
+                <LogOut size={18} />
+                <span>{returning ? t.returningToLobby : t.switchGameLobby}</span>
+              </button>
+            )}
           </div>
         </main>
       )}

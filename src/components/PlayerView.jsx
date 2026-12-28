@@ -343,9 +343,11 @@ export default function PlayerView({
           <div className="phone-voting">
             <div className="phone-round-bar">
               <span>{t.roundOf(viewState.round, viewState.totalRounds)}</span>
-              <span className={`phone-timer ${secondsLeft <= 5 ? 'urgent' : ''}`}>
-                <Clock size={14} /> {secondsLeft}s
-              </span>
+              {Boolean(viewState.voteEndsAt) && (
+                <span className={`phone-timer ${secondsLeft <= 5 ? 'urgent' : ''}`}>
+                  <Clock size={14} /> {secondsLeft}s
+                </span>
+              )}
             </div>
 
             <div className="phone-prompt-card">

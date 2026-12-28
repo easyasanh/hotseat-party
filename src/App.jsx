@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Tv, Smartphone, Flame } from 'lucide-react';
 import HostView from './components/HostView';
 import PlayerView from './components/PlayerView';
@@ -15,11 +15,14 @@ function getUrlParams() {
     name: params.get('name') || '',
     color: params.get('color') || '',
     fromLobby: params.get('from') === 'lobby',
+    isEmbedded:
+      params.get('embed') === '1' ||
+      document.documentElement.classList.contains('is-embedded'),
   };
 }
 
 export default function App() {
-  const initial = getUrlParams();
+  const [initial] = useState(getUrlParams);
   const [lang, setLang] = useState(getInitialLang);
   const [role, setRole] = useState(() => {
     if (initial.host) return 'host';
@@ -30,15 +33,31 @@ export default function App() {
   const t = getStrings(lang);
 
   const handleLangChange = (next) => {
+    if (next !== 'en' && next !== 'fr') return;
     setLang(next);
     saveLang(next);
   };
+
+  useEffect(() => {
+    const onMsg = (e) => {
+      if (
+        e.data?.type === 'HARIZ_SET_LANG' &&
+        (e.data.lang === 'en' || e.data.lang === 'fr')
+      ) {
+        setLang(e.data.lang);
+        saveLang(e.data.lang);
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
 
   if (role === 'host') {
     return (
       <HostView
         initialRoomCode={initial.room}
         fromLobby={initial.fromLobby}
+        isEmbedded={initial.isEmbedded}
         lang={lang}
         onLangChange={handleLangChange}
         onBack={() => {
@@ -47,7 +66,9 @@ export default function App() {
             return;
           }
           if (initial.fromLobby && initial.room) {
-            window.location.href = `${LOBBY_URL}/?host=1&room=${encodeURIComponent(initial.room)}&lang=${lang}`;
+            window.location.href = `${LOBBY_URL}/?host=1&room=${encodeURIComponent(
+              initial.room
+            )}&lang=${lang}`;
             return;
           }
           if (window.location.search) {
@@ -67,6 +88,7 @@ export default function App() {
         initialName={initial.name}
         initialColor={initial.color}
         fromLobby={initial.fromLobby}
+        isEmbedded={initial.isEmbedded}
         lang={lang}
         onLangChange={handleLangChange}
         onBack={() => {

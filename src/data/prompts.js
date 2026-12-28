@@ -317,7 +317,7 @@ export const PROMPTS = [
   {
     id: 'chs-09',
     pack: 'chaos',
-    en: 'Who is most likely to get locked out of their own house in pajamas?',
+    en: 'Who is most likely to get locked out of their own house in pyjamas?',
     fr: 'Qui est le plus susceptible de s’enfermer dehors en pyjama ?',
   },
   {
@@ -365,7 +365,7 @@ export const PROMPTS = [
   {
     id: 'chs-17',
     pack: 'chaos',
-    en: 'Who is most likely to challenge a seagull for their fries?',
+    en: 'Who is most likely to challenge a seagull for their chips?',
     fr: 'Qui est le plus susceptible de se battre avec une mouette pour ses frites ?',
   },
   {

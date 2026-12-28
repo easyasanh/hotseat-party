@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS = {
 export function createInitialState(roomCode, settingsOverrides = {}) {
   return {
     roomCode,
+    matchId: null,
     phase: 'LOBBY', // LOBBY | VOTING | REVEAL | GAME_OVER
     settings: {
       ...DEFAULT_SETTINGS,
@@ -131,11 +132,12 @@ export function startGame(state) {
 
   return {
     ...state,
+    matchId: `${state.roomCode}_hs_${Date.now()}`,
     phase: 'VOTING',
     players: resetPlayers,
     prompts,
     roundIndex: 0,
-    voteEndsAt: Date.now() + voteSeconds * 1000,
+    voteEndsAt: voteSeconds > 0 ? Date.now() + voteSeconds * 1000 : null,
     votes: {},
     lastReveal: null,
     awards: [],
@@ -207,13 +209,15 @@ export function revealRound(state) {
   const winnerIds =
     maxVotes > 0 ? tally.filter((t) => t.count === maxVotes).map((t) => t.playerId) : [];
   const winnerSet = new Set(winnerIds);
+  // Require at least 2 matching votes whenever 3+ votes are cast so a 1-1-1 split awards zero majority points
+  const hasMajorityConsensus = maxVotes > 0 && (totalVotes < 3 || maxVotes >= 2);
 
   const roundDeltas = {};
   const updatedPlayers = state.players.map((p) => {
     const receivedThisRound = tallyMap[p.id]?.count || 0;
     const isHotSeatWinner = winnerSet.has(p.id);
     const votedFor = state.votes[p.id];
-    const matched = Boolean(votedFor && winnerSet.has(votedFor));
+    const matched = Boolean(hasMajorityConsensus && votedFor && winnerSet.has(votedFor));
 
     let points = 0;
     let bonus = 0;
@@ -334,7 +338,10 @@ export function nextRound(state) {
     ...state,
     phase: 'VOTING',
     roundIndex: nextIndex,
-    voteEndsAt: Date.now() + state.settings.voteSeconds * 1000,
+    voteEndsAt:
+      state.settings.voteSeconds > 0
+        ? Date.now() + state.settings.voteSeconds * 1000
+        : null,
     votes: {},
     lastReveal: null,
   };
@@ -343,6 +350,7 @@ export function nextRound(state) {
 export function returnToLobbyState(state) {
   return {
     ...state,
+    matchId: null,
     phase: 'LOBBY',
     prompts: [],
     roundIndex: 0,
