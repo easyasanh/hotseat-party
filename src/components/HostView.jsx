@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   Flame,
@@ -95,31 +95,61 @@ export default function HostView({
   }, [joinUrl, isEmbedded]);
 
   // Load lobby launch settings if launched from Party Hub
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const autoStartedRef = useRef(false);
+  const expectedPlayers = useMemo(() => {
+    if (typeof window === 'undefined') return 0;
+    return Number(new URLSearchParams(window.location.search).get('expected')) || 0;
+  }, []);
+
   useEffect(() => {
     let active = true;
-    loadLobbyLaunchSettings(roomCode).then((launchSettings) => {
-      if (!active || !launchSettings) return;
-      const patch = {};
-      if (typeof launchSettings.rounds === 'number' && launchSettings.rounds >= 3) {
-        patch.rounds = launchSettings.rounds;
-      }
-      if (launchSettings.pack && PACK_OPTIONS.includes(launchSettings.pack)) {
-        patch.pack = launchSettings.pack;
-      }
-      if (
-        typeof launchSettings.voteSeconds === 'number' &&
-        (launchSettings.voteSeconds === 0 || launchSettings.voteSeconds >= 10)
-      ) {
-        patch.voteSeconds = launchSettings.voteSeconds;
-      }
-      if (Object.keys(patch).length > 0) {
-        setGameState((prev) => updateSettings(prev, patch));
-      }
-    });
+    loadLobbyLaunchSettings(roomCode)
+      .then((launchSettings) => {
+        if (!active) return;
+        if (launchSettings) {
+          const patch = {};
+          if (typeof launchSettings.rounds === 'number' && launchSettings.rounds >= 3) {
+            patch.rounds = launchSettings.rounds;
+          }
+          if (launchSettings.pack && PACK_OPTIONS.includes(launchSettings.pack)) {
+            patch.pack = launchSettings.pack;
+          }
+          if (
+            typeof launchSettings.voteSeconds === 'number' &&
+            (launchSettings.voteSeconds === 0 || launchSettings.voteSeconds >= 10)
+          ) {
+            patch.voteSeconds = launchSettings.voteSeconds;
+          }
+          if (typeof launchSettings.showVoterBreakdown === 'boolean') {
+            patch.showVoterBreakdown = launchSettings.showVoterBreakdown;
+          }
+          if (Object.keys(patch).length > 0) {
+            setGameState((prev) => updateSettings(prev, patch));
+          }
+        }
+        setSettingsLoaded(true);
+      })
+      .catch(() => {
+        if (active) setSettingsLoaded(true);
+      });
     return () => {
       active = false;
     };
   }, [roomCode]);
+
+  useEffect(() => {
+    if (!isEmbedded || !settingsLoaded || autoStartedRef.current || gameState.phase !== 'LOBBY') return undefined;
+    const minNeeded = Math.max(2, expectedPlayers);
+    if (gameState.players.length < minNeeded) return undefined;
+    const timer = setTimeout(() => {
+      if (autoStartedRef.current || stateRef.current.phase !== 'LOBBY') return;
+      autoStartedRef.current = true;
+      sfx.playVoteIn();
+      setGameState((prev) => startGame(prev));
+    }, 850);
+    return () => clearTimeout(timer);
+  }, [isEmbedded, settingsLoaded, expectedPlayers, gameState.phase, gameState.players.length]);
 
   // Initialize HostNetwork (pure state transitions inside setGameState; side effects live in useEffects!)
   useEffect(() => {
@@ -393,7 +423,11 @@ export default function HostView({
 
       {/* ==================== LOBBY PHASE ==================== */}
       {gameState.phase === 'LOBBY' && (
-        <main className="host-lobby">
+        <main
+          className="host-lobby"
+          style={isEmbedded ? { gridTemplateColumns: '1fr', maxWidth: 680, margin: '0 auto', width: '100%' } : undefined}
+        >
+          {!isEmbedded && (
           <section className="lobby-left">
             {!isEmbedded && (
               <div className="qr-card">
@@ -494,6 +528,7 @@ export default function HostView({
               </div>
             </div>
           </section>
+          )}
 
           <section className="lobby-right">
             <div className="players-panel">
