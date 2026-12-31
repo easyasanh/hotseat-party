@@ -782,7 +782,7 @@ export const PROMPTS = [
   { id: 'fam-49', pack: 'family', en: 'Who is most likely to still have a Nokia or spare charger from 2009 in a drawer?', fr: 'Qui est le plus susceptible d’avoir encore un vieux chargeur de 2009 dans un tiroir ?' },
   { id: 'fam-50', pack: 'family', en: 'Who is most likely to cry happy tears at a dog advert?', fr: 'Qui est le plus susceptible de pleurer de joie devant une pub avec un chien ?' },
   { id: 'fam-51', pack: 'family', en: 'Who is most likely to remember everyone’s coffee and tea order by heart?', fr: 'Qui est le plus susceptible de retenir par cœur le café ou thé de tout le monde ?' },
-  { id: 'fam-52', pack: 'family', en: 'Who is most likely to win a pub quiz single-handedly?', fr: 'Qui est le plus susceptible de gagner un quiz de pub tout seul ?' },
+  { id: 'fam-52', pack: 'family', en: 'Who is most likely to win a trivia night single-handedly?', fr: 'Qui est le plus susceptible de gagner une soirée quiz tout seul ?' },
   { id: 'fam-53', pack: 'family', en: 'Who is most likely to pack three jumpers for a summer weekend?', fr: 'Qui est le plus susceptible d’emporter trois pulls pour un week-end d’été ?' },
   { id: 'fam-54', pack: 'family', en: 'Who is most likely to accidentally buy the same birthday card twice?', fr: 'Qui est le plus susceptible d’acheter deux fois la même carte d’anniversaire ?' },
   { id: 'fam-55', pack: 'family', en: 'Who is most likely to start a vegetable patch and obsess over tomatoes?', fr: 'Qui est le plus susceptible de faire un potager et de devenir obsédé par ses tomates ?' },
